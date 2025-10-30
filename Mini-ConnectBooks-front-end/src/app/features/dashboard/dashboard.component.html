@@ -1,0 +1,162 @@
+<div class="p-4">
+  <!-- Toast Messages -->
+  <p-toast></p-toast>
+  
+  <div class="text-center mb-4">
+    <h1 class="text-4xl font-bold text-900 m-0">{{ title() }}</h1>
+    <p class="text-lg text-600 mt-2">Welcome to the marketplace management system</p>
+  </div>
+
+  <!-- Loading Spinner -->
+  @if (isLoading()) {
+    <div class="flex justify-content-center align-items-center" style="height: 200px;">
+      <p-progressSpinner styleClass="w-4rem h-4rem"></p-progressSpinner>
+    </div>
+  }
+
+  <!-- Dashboard Summary Cards -->
+  @if (dashboardSummary() && !isLoading()) {
+    <div class="grid mb-4">
+      <div class="col-12 md:col-3">
+        <p-card class="h-full">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-green-500">
+              {{ dashboardSummary()!.totalRevenue | currency:'USD':'symbol':'1.0-0' }}
+            </div>
+            <div class="text-500 mt-1">Total Revenue</div>
+          </div>
+        </p-card>
+      </div>
+      <div class="col-12 md:col-3">
+        <p-card class="h-full">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-blue-500">
+              {{ dashboardSummary()!.totalSales | currency:'USD':'symbol':'1.0-0' }}
+            </div>
+            <div class="text-500 mt-1">Total Sales</div>
+          </div>
+        </p-card>
+      </div>
+      <div class="col-12 md:col-3">
+        <p-card class="h-full">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-red-500">
+              {{ dashboardSummary()!.totalFees | currency:'USD':'symbol':'1.0-0' }}
+            </div>
+            <div class="text-500 mt-1">Total Fees</div>
+          </div>
+        </p-card>
+      </div>
+      <div class="col-12 md:col-3">
+        <p-card class="h-full">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-purple-500">
+              {{ dashboardSummary()!.topPerformer }}
+            </div>
+            <div class="text-500 mt-1">Top Performer</div>
+          </div>
+        </p-card>
+      </div>
+    </div>
+  }
+
+  <!-- Marketplace Performance Cards -->
+  @if (marketplaceStats().length > 0 && !isLoading()) {
+    <div class="mb-4">
+      <div class="flex justify-content-between align-items-center mb-3">
+        <h2 class="text-2xl font-bold text-900 m-0">Marketplace Performance</h2>
+        <p-button 
+          label="Refresh" 
+          icon="pi pi-refresh" 
+          size="small"
+          (onClick)="refreshData()">
+        </p-button>
+      </div>
+      
+      <div class="grid">
+        @for (marketplace of marketplaceStats(); track marketplace.marketplaceName) {
+          <div class="col-12 md:col-6 lg:col-3">
+            <app-marketplace-card [marketplace]="marketplace"></app-marketplace-card>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Main Content Grid -->
+  <div class="grid">
+    <!-- Chart Section - Now full width -->
+    <div class="col-12">
+      <p-card>
+        <div class="flex justify-content-between align-items-center mb-3">
+          <h3 class="text-xl font-semibold text-900 m-0">Revenue Analysis</h3>
+        </div>
+        <div style="height: 400px;">
+          <p-chart 
+            type="bar" 
+            [data]="chartData()" 
+            [options]="chartOptions()"
+            width="100%"
+            height="400px">
+          </p-chart>
+        </div>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- QuickBooks Integration -->
+  <div class="mt-4">
+    <p-card>
+      <div class="flex justify-content-between align-items-center mb-3">
+        <h3 class="text-xl font-semibold text-900 m-0">QuickBooks Integration</h3>
+      </div>
+      <div class="flex justify-content-center">
+        <p-button 
+          label="Export to QuickBooks" 
+          icon="pi pi-download" 
+          severity="success"
+          size="large"
+          class="text-lg px-6 py-3"
+          [loading]="isExporting()"
+          (onClick)="exportToQuickBooks()">
+        </p-button>
+      </div>
+      <div class="text-center mt-3">
+        <small class="text-500">Export all marketplace data to QuickBooks for accounting integration</small>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Success Export Dialog -->
+  <p-dialog 
+    header="Export Successful" 
+    [modal]="true" 
+    [visible]="showSuccessDialog()"
+    [closable]="false"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{width: '450px'}">
+    
+    <div class="text-center p-4">
+      <div class="mb-4">
+        <i class="pi pi-check-circle text-6xl text-green-500"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-900 mb-3">Export Completed Successfully!</h3>
+      <p class="text-600 mb-4">
+        All marketplace data has been exported to QuickBooks. 
+        You can now access the financial data in your QuickBooks account.
+      </p>
+    </div>
+    
+    <ng-template pTemplate="footer">
+      <div class="flex justify-content-center">
+        <p-button 
+          label="OK" 
+          icon="pi pi-check" 
+          severity="success"
+          (onClick)="closeSuccessDialog()">
+        </p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

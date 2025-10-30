@@ -1,0 +1,151 @@
+<div class="accounting-dashboard">
+  <div class="grid">
+    <!-- Header -->
+    <div class="col-12">
+      <div class="flex justify-content-between align-items-center mb-4">
+        <h1 class="text-3xl font-bold text-900">Accounting Dashboard</h1>
+        <div class="flex gap-2">
+          <p-button
+            label="Import"
+            icon="pi pi-upload"
+            severity="secondary"
+            (onClick)="importData()"
+            [loading]="loading">
+          </p-button>
+          <p-button
+            label="Export Excel"
+            icon="pi pi-download"
+            severity="success"
+            (onClick)="exportToExcel()">
+          </p-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="col-12 lg:col-3 md:col-6">
+      <p-card styleClass="h-full">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Net Revenue</div>
+            <div class="text-2xl font-bold text-900">{{ formatCurrency(summary.totalRevenue) }}</div>
+          </div>
+          <div class="border-circle bg-blue-100 text-blue-600 p-3">
+            <i class="pi pi-dollar text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <div class="col-12 lg:col-3 md:col-6">
+      <p-card styleClass="h-full">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Total Sales</div>
+            <div class="text-2xl font-bold text-900">{{ formatCurrency(summary.totalSales) }}</div>
+          </div>
+          <div class="border-circle bg-green-100 text-green-600 p-3">
+            <i class="pi pi-chart-line text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <div class="col-12 lg:col-3 md:col-6">
+      <p-card styleClass="h-full">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Total Fees</div>
+            <div class="text-2xl font-bold text-900">{{ formatCurrency(summary.totalFees) }}</div>
+          </div>
+          <div class="border-circle bg-orange-100 text-orange-600 p-3">
+            <i class="pi pi-credit-card text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <div class="col-12 lg:col-3 md:col-6">
+      <p-card styleClass="h-full">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Total Records</div>
+            <div class="text-2xl font-bold text-900">{{ summary.totalImports }}</div>
+          </div>
+          <div class="border-circle bg-purple-100 text-purple-600 p-3">
+            <i class="pi pi-box text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Data Table -->
+    <div class="col-12">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="flex justify-content-between align-items-center">
+            <h3 class="m-0">Packages Data</h3>
+          </div>
+        </ng-template>
+        
+        <p-table
+          [value]="packages"
+          [loading]="loading"
+          [paginator]="true"
+          [rows]="10"
+          [showCurrentPageReport]="true"
+          currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+          styleClass="p-datatable-gridlines">
+          
+          <ng-template pTemplate="header">
+            <tr>
+              <th>ID</th>
+              <th>Marketplace Name</th>
+              <th>Total Sales</th>
+              <th>Total Fees</th>
+              <th>Net Revenue</th>
+              <th>Import Date & Time</th>
+            </tr>
+          </ng-template>
+          
+          <ng-template pTemplate="body" let-package>
+            <tr>
+              <td>{{ package.id }}</td>
+              <td>{{ package.marketplaceName }}</td>
+              <td>{{ formatCurrency(package.totalSales) }}</td>
+              <td>{{ formatCurrency(package.totalFees) }}</td>
+              <td>{{ formatCurrency(package.netRevenue) }}</td>
+              <td>{{ formatDate(package.importDate) }}</td>
+            </tr>
+          </ng-template>
+          
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="6" class="text-center py-4">
+                <div class="text-500">No packages found</div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- Import Dialog -->
+  <p-dialog
+    header="Importing Data"
+    [(visible)]="showImportDialog"
+    [modal]="true"
+    [closable]="false"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="w-20rem">
+    <div class="flex flex-column align-items-center gap-3 py-4">
+      <i class="pi pi-spin pi-spinner text-4xl text-blue-500"></i>
+      <span class="text-lg">Importing data...</span>
+    </div>
+  </p-dialog>
+
+  <!-- Toast Messages -->
+  <p-toast position="top-right"></p-toast>
+</div>
